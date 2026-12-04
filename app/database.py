@@ -13,7 +13,7 @@ url = URL.create(
     port=5433,
     database="resolveiq",
 )
-engine = create_engine(url, pool_pre_ping=True)
+engine = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
 
 
 def check_db():

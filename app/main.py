@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import check_db
 
@@ -12,5 +13,8 @@ def health():
 
 @app.get("/health/db")
 def health_db():
-    check_db()
+    try:
+        check_db()
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database unavailable")
     return {"database": "ok"}
