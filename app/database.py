@@ -1,0 +1,21 @@
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine, text
+
+load_dotenv()
+
+url = URL.create(
+    "postgresql+psycopg",
+    username="resolveiq",
+    password=os.getenv("POSTGRES_PASSWORD"),
+    host="127.0.0.1",
+    port=5433,
+    database="resolveiq",
+)
+engine = create_engine(url, pool_pre_ping=True)
+
+
+def check_db():
+    with engine.connect() as connection:
+        return connection.execute(text("SELECT 1")).scalar() == 1
