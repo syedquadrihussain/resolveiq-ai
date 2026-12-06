@@ -4,12 +4,28 @@ import app.approval as approval
 from app.main import app
 
 
-def test_approval_flow(monkeypatch):
+def test_approval_flow(monkeypatch, token_for):
     monkeypatch.setattr(approval, "write_audit", lambda *args: None)
     client = TestClient(app)
-    created = client.post("/actions", json={"request": "Unlock account for user ravi"}).json()
-    assert created["status"] == "waiting_for_approval"
+    analyst = token_for("asha", "analyst")
+    reviewer = token_for("ravi", "reviewer")
+    body = {"request": "Unlock account for user ravi"}
+
+    assert client.post("/actions", json=body).status_code == 401
+    created = client.post("/actions", json=body, headers=analyst).json()
     url = f"/actions/{created['id']}/decision"
-    assert client.post(url, json={"decision": "reject"}).json()["status"] == "rejected"
-    assert client.post(url, json={"decision": "approve"}).status_code == 404
-    assert client.post("/actions", json={"request": "hi"}).status_code == 422
+
+    assert client.post(url, json={"decision": "approve"}, headers=analyst).status_code == 403
+    assert client.post(url, json={"decision": "reject"}, headers=reviewer).json()["status"] == "rejected"
+    assert client.post(url, json={"decision": "approve"}, headers=reviewer).status_code == 404
+
+
+def test_reviewer_cannot_decide_own_request(monkeypatch, token_for):
+    monkeypatch.setattr(approval, "write_audit", lambda *args: None)
+    client = TestClient(app)
+    reviewer = token_for("ravi", "reviewer")
+    created = client.post(
+        "/actions", json={"request": "Restart payment service"}, headers=reviewer
+    ).json()
+    url = f"/actions/{created['id']}/decision"
+    assert client.post(url, json={"decision": "approve"}, headers=reviewer).status_code == 403

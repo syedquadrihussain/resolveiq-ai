@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from groq import GroqError
 from pydantic import BaseModel, Field
 
 from app.agents import workflow
 from app.audit import write_audit
+from app.security import get_current_user
 
 router = APIRouter(tags=["investigate"])
 
@@ -13,8 +14,8 @@ class InvestigateRequest(BaseModel):
 
 
 @router.post("/investigate")
-def investigate(data: InvestigateRequest):
-    write_audit("system", "investigation_started", data.question)
+def investigate(data: InvestigateRequest, user: dict = Depends(get_current_user)):
+    write_audit(user["username"], "investigation_started", data.question)
     try:
         result = workflow.invoke({"question": data.question})
     except GroqError:
@@ -25,4 +26,3 @@ def investigate(data: InvestigateRequest):
         "resolution": result.get("resolution"),
         "sources": result.get("sources", []),
     }
-

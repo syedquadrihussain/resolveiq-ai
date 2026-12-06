@@ -9,25 +9,27 @@ from app.audit import write_audit
 
 class ApprovalState(TypedDict, total=False):
     request: str
+    requested_by: str
     approved: bool
+    decided_by: str
     result: str
 
 
 def request_approval(state: ApprovalState):
-    write_audit("system", "approval_requested", state["request"])
+    write_audit(state.get("requested_by", "system"), "approval_requested", state["request"])
     return {"approved": False}
 
 
 def wait_for_human(state: ApprovalState):
-    decision = interrupt({"question": f"Approve this action? {state['request']}"})
-    return {"approved": decision == "approve"}
+    answer = interrupt({"question": f"Approve this action? {state['request']}"})
+    return {"approved": answer["decision"] == "approve", "decided_by": answer["by"]}
 
 
 def run_action(state: ApprovalState):
     if state["approved"]:
-        write_audit("human", "approved", state["request"])
+        write_audit(state["decided_by"], "approved", state["request"])
         return {"result": f"SIMULATED: {state['request']} completed"}
-    write_audit("human", "rejected", state["request"])
+    write_audit(state["decided_by"], "rejected", state["request"])
     return {"result": "Action rejected. Nothing was changed."}
 
 
@@ -43,8 +45,12 @@ approval_workflow = graph.compile(checkpointer=MemorySaver())
 
 
 if __name__ == "__main__":
-    config = {"configurable": {"thread_id": "demo-2"}}
-    first = approval_workflow.invoke({"request": "Unlock account for user ravi"}, config)
+    config = {"configurable": {"thread_id": "demo-3"}}
+    first = approval_workflow.invoke(
+        {"request": "Unlock account for user ravi", "requested_by": "asha"}, config
+    )
     print("Paused:", first["__interrupt__"][0].value)
-    final = approval_workflow.invoke(Command(resume="approve"), config)
+    final = approval_workflow.invoke(
+        Command(resume={"decision": "approve", "by": "ravi"}), config
+    )
     print("Result:", final["result"])
