@@ -9,13 +9,31 @@ from mcp import Client
 from app.answer import cached_store
 from app.mcp_tools.log_server import mcp as log_server
 
+RULES = (
+    "You are an IT support assistant. Use ONLY the steps written in the documents. "
+    "Do not add commands, tools or tips of your own. "
+    "Write each step on its own line and end it with its source file name in brackets, "
+    "for example [payment-api.md]. "
+    "The logs are only evidence of the problem. They are not a source of steps. "
+    "If the documents do not cover the problem, say exactly: "
+    "I could not find this in the documents. "
+    "Do not claim you did any action."
+)
+
 
 class State(TypedDict, total=False):
     question: str
     service: str
     documents: str
+    sources: list[str]
     logs: str
     resolution: str
+
+
+def format_documents(docs):
+    text = "\n\n".join(f"[{d.metadata['source']}]\n{d.page_content}" for d in docs)
+    sources = sorted({d.metadata["source"] for d in docs})
+    return text, sources
 
 
 def triage(state: State):
@@ -29,7 +47,8 @@ def triage(state: State):
 
 def knowledge(state: State):
     results = cached_store().similarity_search(state["question"], k=2)
-    return {"documents": "\n\n".join(doc.page_content for doc in results)}
+    text, sources = format_documents(results)
+    return {"documents": text, "sources": sources}
 
 
 def investigation(state: State):
@@ -51,7 +70,7 @@ def resolution(state: State):
         model="openai/gpt-oss-20b",
         temperature=0,
         messages=[
-            {"role": "system", "content": "Suggest short fix steps using only the documents and logs. If they do not cover the problem, say so. Do not claim you did any action."},
+            {"role": "system", "content": RULES},
             {"role": "user", "content": prompt},
         ],
     )
@@ -76,7 +95,8 @@ workflow = graph.compile()
 
 
 if __name__ == "__main__":
-    result = workflow.invoke({"question": "Payment API shows error 500"})
-    print("Service:", result["service"])
-    print("Logs:", result.get("logs"))
-    print("Resolution:\n", result["resolution"])
+    for question in ["Payment API shows error 500", "The office printer is broken"]:
+        result = workflow.invoke({"question": question})
+        print("\nQuestion:", question)
+        print("Documents searched:", result["sources"])
+        print(result["resolution"])

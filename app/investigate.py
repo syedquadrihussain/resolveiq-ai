@@ -23,4 +23,6 @@ def investigate(data: InvestigateRequest):
         "service": result.get("service"),
         "logs": result.get("logs"),
         "resolution": result.get("resolution"),
+        "sources": result.get("sources", []),
     }
+

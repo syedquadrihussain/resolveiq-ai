@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-type Result = { service: string; logs: string | null; resolution: string }
+type Result = { service: string; logs: string | null; resolution: string; sources: string[] }
 
 function InvestigateBox() {
   const [question, setQuestion] = useState('')
@@ -54,6 +54,7 @@ function InvestigateBox() {
           <p>Service: {result.service}</p>
           <p style={{ whiteSpace: 'pre-wrap' }}>Logs (simulated): {result.logs ?? 'not checked'}</p>
           <p style={{ whiteSpace: 'pre-wrap' }}>{result.resolution}</p>
+          <p>Documents searched: {result.sources.join(', ') || 'none'}</p>
         </div>
       )}
     </section>
@@ -61,3 +62,4 @@ function InvestigateBox() {
 }
 
 export default InvestigateBox
+
