@@ -1,3 +1,4 @@
+import ApprovalPanel from './ApprovalPanel'
 import AskBox from './AskBox'
 import Header from './Header'
 import HealthStatus from './HealthStatus'
@@ -10,9 +11,11 @@ function App() {
       <HealthStatus />
       <AskBox />
       <IncidentManager />
+      <ApprovalPanel />
     </main>
   )
 }
 
 export default App
+
 
