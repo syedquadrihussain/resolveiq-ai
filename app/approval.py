@@ -1,0 +1,44 @@
+from typing import TypedDict
+
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from app.audit import write_audit
+
+
+class ApprovalState(TypedDict, total=False):
+    request: str
+    approved: bool
+    result: str
+
+
+def ask_approval(state: ApprovalState):
+    write_audit("system", "approval_requested", state["request"])
+    decision = interrupt({"question": f"Approve this action? {state['request']}"})
+    return {"approved": decision == "approve"}
+
+
+def run_action(state: ApprovalState):
+    if state["approved"]:
+        write_audit("human", "approved", state["request"])
+        return {"result": f"SIMULATED: {state['request']} completed"}
+    write_audit("human", "rejected", state["request"])
+    return {"result": "Action rejected. Nothing was changed."}
+
+
+graph = StateGraph(ApprovalState)
+graph.add_node("ask_approval", ask_approval)
+graph.add_node("run_action", run_action)
+graph.add_edge(START, "ask_approval")
+graph.add_edge("ask_approval", "run_action")
+graph.add_edge("run_action", END)
+approval_workflow = graph.compile(checkpointer=MemorySaver())
+
+
+if __name__ == "__main__":
+    config = {"configurable": {"thread_id": "demo-1"}}
+    first = approval_workflow.invoke({"request": "Unlock account for user ravi"}, config)
+    print("Paused:", first["__interrupt__"][0].value)
+    final = approval_workflow.invoke(Command(resume="approve"), config)
+    print("Result:", final["result"])
