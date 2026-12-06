@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.actions import router as actions_router
 from app.ask import router as ask_router
 from app.database import check_db
 from app.incidents import router as incidents_router
@@ -9,6 +10,7 @@ from app.incidents import router as incidents_router
 app = FastAPI(title="ResolveIQ AI")
 app.include_router(incidents_router)
 app.include_router(ask_router)
+app.include_router(actions_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -30,5 +32,6 @@ def health_db():
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable")
     return {"database": "ok"}
+
 
 

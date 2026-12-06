@@ -13,8 +13,12 @@ class ApprovalState(TypedDict, total=False):
     result: str
 
 
-def ask_approval(state: ApprovalState):
+def request_approval(state: ApprovalState):
     write_audit("system", "approval_requested", state["request"])
+    return {"approved": False}
+
+
+def wait_for_human(state: ApprovalState):
     decision = interrupt({"question": f"Approve this action? {state['request']}"})
     return {"approved": decision == "approve"}
 
@@ -28,16 +32,18 @@ def run_action(state: ApprovalState):
 
 
 graph = StateGraph(ApprovalState)
-graph.add_node("ask_approval", ask_approval)
+graph.add_node("request_approval", request_approval)
+graph.add_node("wait_for_human", wait_for_human)
 graph.add_node("run_action", run_action)
-graph.add_edge(START, "ask_approval")
-graph.add_edge("ask_approval", "run_action")
+graph.add_edge(START, "request_approval")
+graph.add_edge("request_approval", "wait_for_human")
+graph.add_edge("wait_for_human", "run_action")
 graph.add_edge("run_action", END)
 approval_workflow = graph.compile(checkpointer=MemorySaver())
 
 
 if __name__ == "__main__":
-    config = {"configurable": {"thread_id": "demo-1"}}
+    config = {"configurable": {"thread_id": "demo-2"}}
     first = approval_workflow.invoke({"request": "Unlock account for user ravi"}, config)
     print("Paused:", first["__interrupt__"][0].value)
     final = approval_workflow.invoke(Command(resume="approve"), config)
