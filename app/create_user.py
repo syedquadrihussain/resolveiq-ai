@@ -1,6 +1,7 @@
 import getpass
 import sys
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import engine
@@ -17,9 +18,13 @@ def main():
     if len(password) < 8:
         print("Password is too short")
         return
-    with Session(engine) as session:
-        session.add(User(username=username, password_hash=hash_password(password), role=role))
-        session.commit()
+    try:
+        with Session(engine) as session:
+            session.add(User(username=username, password_hash=hash_password(password), role=role))
+            session.commit()
+    except IntegrityError:
+        print(f"The user '{username}' already exists. Nothing was changed.")
+        return
     print("User created:", username, role)
 
 
