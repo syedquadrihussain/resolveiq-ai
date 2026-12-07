@@ -20,7 +20,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -36,6 +36,7 @@ def health_db():
     except SQLAlchemyError:
         raise HTTPException(status_code=503, detail="Database unavailable")
     return {"database": "ok"}
+
 
 
 

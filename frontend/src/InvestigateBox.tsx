@@ -1,23 +1,32 @@
 import { useState } from 'react'
+import type { Auth } from './auth'
 
 type Result = { service: string; logs: string | null; resolution: string; sources: string[] }
 
-function InvestigateBox() {
+function InvestigateBox({ auth }: { auth: Auth | null }) {
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState<Result | null>(null)
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function investigate() {
+    if (!auth) return
     setLoading(true)
     setResult(null)
     setMessage('')
     try {
       const response = await fetch('http://127.0.0.1:8000/investigate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${auth.token}`,
+        },
         body: JSON.stringify({ question }),
       })
+      if (response.status === 401) {
+        setMessage('Your login expired. Please log in again.')
+        return
+      }
       if (!response.ok) {
         setMessage('Could not investigate. Type at least 5 characters or try later.')
         return
@@ -28,6 +37,15 @@ function InvestigateBox() {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (!auth) {
+    return (
+      <section>
+        <h2>Investigate an incident</h2>
+        <p>Please log in to use this.</p>
+      </section>
+    )
   }
 
   return (
@@ -62,4 +80,3 @@ function InvestigateBox() {
 }
 
 export default InvestigateBox
-
