@@ -6,6 +6,7 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from app.approval import approval_workflow
+from app.audit import write_audit
 from app.security import get_current_user, require_role
 
 router = APIRouter(prefix="/actions", tags=["actions"])
@@ -45,6 +46,7 @@ def decide(action_id: str, data: Decision, user: dict = Depends(require_role("re
     if action_id not in PENDING:
         raise HTTPException(status_code=404, detail="No pending action with this id")
     if PENDING[action_id]["requested_by"] == user["username"]:
+        write_audit(user["username"], "self_approval_blocked", PENDING[action_id]["request"])
         raise HTTPException(status_code=403, detail="You cannot decide your own request")
     config = {"configurable": {"thread_id": action_id}}
     result = approval_workflow.invoke(
@@ -56,3 +58,4 @@ def decide(action_id: str, data: Decision, user: dict = Depends(require_role("re
         "status": "approved" if result["approved"] else "rejected",
         "result": result["result"],
     }
+

@@ -3,10 +3,12 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from dotenv import load_dotenv
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordBearer
 from jwt import InvalidTokenError
 from pwdlib import PasswordHash
+
+from app.audit import write_audit
 
 load_dotenv()
 
@@ -45,8 +47,13 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
 
 
 def require_role(*roles):
-    def checker(user: dict = Depends(get_current_user)):
+    def checker(request: Request, user: dict = Depends(get_current_user)):
         if user["role"] not in roles:
+            write_audit(
+                user["username"],
+                "permission_denied",
+                f"{request.method} {request.url.path} as {user['role']}",
+            )
             raise HTTPException(status_code=403, detail="Your role cannot do this")
         return user
 
