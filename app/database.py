@@ -9,8 +9,8 @@ url = URL.create(
     "postgresql+psycopg",
     username="resolveiq",
     password=os.getenv("POSTGRES_PASSWORD"),
-    host="127.0.0.1",
-    port=5433,
+    host=os.getenv("DB_HOST", "127.0.0.1"),
+    port=int(os.getenv("DB_PORT", "5433")),
     database="resolveiq",
 )
 engine = create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 3})

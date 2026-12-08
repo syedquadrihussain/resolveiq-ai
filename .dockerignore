@@ -1,0 +1,10 @@
+.venv
+.git
+.env
+chroma_db
+frontend
+scripts
+tests
+node_modules
+**/__pycache__
+**/*.pyc
