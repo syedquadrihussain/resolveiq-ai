@@ -4,6 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
+import app.pending as pending
 from app.audit import write_audit
 
 
@@ -41,7 +42,44 @@ graph.add_edge(START, "request_approval")
 graph.add_edge("request_approval", "wait_for_human")
 graph.add_edge("wait_for_human", "run_action")
 graph.add_edge("run_action", END)
+
+# In-memory version: used by tests and by the demo below.
 approval_workflow = graph.compile(checkpointer=MemorySaver())
+
+_postgres_workflow = None
+
+
+def get_workflow():
+    """Tests use memory. The real app saves paused workflows in PostgreSQL."""
+    global _postgres_workflow
+    if pending.use_memory():
+        return approval_workflow
+    if _postgres_workflow is None:
+        from langgraph.checkpoint.postgres import PostgresSaver
+        from psycopg.conninfo import make_conninfo
+        from psycopg.rows import dict_row
+        from psycopg_pool import ConnectionPool
+
+        from app.database import engine
+
+        url = engine.url
+        conninfo = make_conninfo(
+            user=url.username,
+            password=url.password,
+            host=url.host,
+            port=url.port,
+            dbname=url.database,
+        )
+        pool = ConnectionPool(
+            conninfo,
+            max_size=5,
+            kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+            open=True,
+        )
+        saver = PostgresSaver(pool)
+        saver.setup()
+        _postgres_workflow = graph.compile(checkpointer=saver)
+    return _postgres_workflow
 
 
 if __name__ == "__main__":

@@ -5,13 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
-from app.approval import approval_workflow
+import app.pending as pending
+from app.approval import get_workflow
 from app.audit import write_audit
 from app.security import get_current_user, require_role
 
 router = APIRouter(prefix="/actions", tags=["actions"])
-
-PENDING: dict[str, dict] = {}
 
 
 class ActionRequest(BaseModel):
@@ -26,36 +25,33 @@ class Decision(BaseModel):
 def create_action(data: ActionRequest, user: dict = Depends(get_current_user)):
     action_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": action_id}}
-    approval_workflow.invoke(
+    get_workflow().invoke(
         {"request": data.request, "requested_by": user["username"]}, config
     )
-    PENDING[action_id] = {"request": data.request, "requested_by": user["username"]}
+    pending.add_pending(action_id, data.request, user["username"])
     return {"id": action_id, "status": "waiting_for_approval", "request": data.request}
 
 
 @router.get("")
 def list_pending(user: dict = Depends(get_current_user)):
-    return [
-        {"id": key, "request": value["request"], "requested_by": value["requested_by"]}
-        for key, value in PENDING.items()
-    ]
+    return pending.list_pending()
 
 
 @router.post("/{action_id}/decision")
 def decide(action_id: str, data: Decision, user: dict = Depends(require_role("reviewer"))):
-    if action_id not in PENDING:
+    item = pending.get_pending(action_id)
+    if item is None:
         raise HTTPException(status_code=404, detail="No pending action with this id")
-    if PENDING[action_id]["requested_by"] == user["username"]:
-        write_audit(user["username"], "self_approval_blocked", PENDING[action_id]["request"])
+    if item["requested_by"] == user["username"]:
+        write_audit(user["username"], "self_approval_blocked", item["request"])
         raise HTTPException(status_code=403, detail="You cannot decide your own request")
     config = {"configurable": {"thread_id": action_id}}
-    result = approval_workflow.invoke(
+    result = get_workflow().invoke(
         Command(resume={"decision": data.decision, "by": user["username"]}), config
     )
-    PENDING.pop(action_id)
+    pending.remove_pending(action_id)
     return {
         "id": action_id,
         "status": "approved" if result["approved"] else "rejected",
         "result": result["result"],
     }
-

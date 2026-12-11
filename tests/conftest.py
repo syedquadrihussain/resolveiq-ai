@@ -1,7 +1,14 @@
 import pytest
 
 import app.actions as actions
+import app.pending as pending
 import app.security as security
+
+
+@pytest.fixture(autouse=True)
+def memory_storage(monkeypatch):
+    monkeypatch.setenv("APPROVAL_STORAGE", "memory")
+    pending.clear_memory()
 
 
 @pytest.fixture
