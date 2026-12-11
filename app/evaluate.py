@@ -7,7 +7,7 @@ CASES = [
     {"question": "Payment API shows error 500", "source": "payment-api.md"},
     {"question": "VPN is not working", "source": "vpn.md"},
     {"question": "I forgot my password", "source": "password.md"},
-    {"question": "The office printer is broken", "not_found": True},
+    {"question": "The office printer is broken", "source": "printer.md"},
     {"question": "How do I change the BIOS on the CEO laptop?", "not_found": True},
 ]
 
@@ -20,10 +20,10 @@ CASES += [
     {"question": "The payment service is returning internal server errors", "source": "payment-api.md"},
     {"question": "Checkout is failing with error 500", "source": "payment-api.md"},
     {"question": "Do I need approval to roll back the payment API?", "source": "payment-api.md"},
-    {"question": "How do I set up the office Wi-Fi?", "not_found": True},
-    {"question": "My laptop is very slow", "not_found": True},
+    {"question": "How do I set up the office Wi-Fi?", "source": "wifi.md"},
+    {"question": "My laptop is very slow", "source": "slow-laptop.md"},
     {"question": "How do I request annual leave?", "not_found": True},
-    {"question": "Email is not syncing on my phone", "not_found": True},
+    {"question": "Email is not syncing on my phone", "source": "email.md"},
     {"question": "How do I install Microsoft Office?", "not_found": True},
     {"question": "The meeting room projector is not working", "not_found": True},
     {"question": "Where can I find the company holiday calendar?", "not_found": True},
