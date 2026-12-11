@@ -1,5 +1,7 @@
 # ResolveIQ AI
 
+[![tests](https://github.com/syedquadrihussain/resolveiq-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/syedquadrihussain/resolveiq-ai/actions/workflows/tests.yml)
+
 Intelligent IT incident resolution assistant.
 
 **Status: in development.** All logs, tickets and actions are **simulated**. No real systems are touched.
