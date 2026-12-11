@@ -28,6 +28,18 @@ CASES += [
     {"question": "The meeting room projector is not working", "not_found": True},
     {"question": "Where can I find the company holiday calendar?", "not_found": True},
 ]
+CASES += [
+    {"question": "My mails are stuck and nothing new arrives on my phone", "source": "email.md"},
+    {"question": "I cannot reach the company network from home", "source": "vpn.md"},
+    {"question": "I typed the wrong login details too many times and now I am locked out", "source": "password.md"},
+    {"question": "Customers cannot pay and the checkout service is crashing", "source": "payment-api.md"},
+    {"question": "My computer takes ages to open any program", "source": "slow-laptop.md"},
+    {"question": "I sent a document to print but nothing comes out of the machine", "source": "printer.md"},
+    {"question": "I cannot join the wireless network in meeting room 3", "source": "wifi.md"},
+    {"question": "The last release broke payments, can we go back to the old version?", "source": "payment-api.md"},
+    {"question": "How do I reset the router at my home?", "not_found": True},
+    {"question": "Who approves purchase requests for new monitors?", "not_found": True},
+]
 INVENTED_WORDS = ("telnet", "psql", "sudo", "systemctl", "ssh")
 SOURCE_TAG = r"\[([\w\-]+\.md)\]"
 
