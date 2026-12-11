@@ -11,6 +11,23 @@ CASES = [
     {"question": "How do I change the BIOS on the CEO laptop?", "not_found": True},
 ]
 
+CASES += [
+    {"question": "I cannot connect to the VPN", "source": "vpn.md"},
+    {"question": "VPN keeps disconnecting", "source": "vpn.md"},
+    {"question": "My VPN login is rejected", "source": "vpn.md"},
+    {"question": "How do I reset my password?", "source": "password.md"},
+    {"question": "My account is locked", "source": "password.md"},
+    {"question": "The payment service is returning internal server errors", "source": "payment-api.md"},
+    {"question": "Checkout is failing with error 500", "source": "payment-api.md"},
+    {"question": "Do I need approval to roll back the payment API?", "source": "payment-api.md"},
+    {"question": "How do I set up the office Wi-Fi?", "not_found": True},
+    {"question": "My laptop is very slow", "not_found": True},
+    {"question": "How do I request annual leave?", "not_found": True},
+    {"question": "Email is not syncing on my phone", "not_found": True},
+    {"question": "How do I install Microsoft Office?", "not_found": True},
+    {"question": "The meeting room projector is not working", "not_found": True},
+    {"question": "Where can I find the company holiday calendar?", "not_found": True},
+]
 INVENTED_WORDS = ("telnet", "psql", "sudo", "systemctl", "ssh")
 SOURCE_TAG = r"\[([\w\-]+\.md)\]"
 
