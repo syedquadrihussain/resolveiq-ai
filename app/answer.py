@@ -19,7 +19,7 @@ RULES = (
 
 
 def answer_question(question):
-    results = cached_store().similarity_search(question, k=2)
+    results = cached_store().similarity_search(question, k=4)
     context = "\n\n".join(
         f"[{doc.metadata['source']}]\n{doc.page_content}" for doc in results
     )

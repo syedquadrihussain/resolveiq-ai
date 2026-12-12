@@ -46,7 +46,7 @@ def triage(state: State):
 
 
 def knowledge(state: State):
-    results = cached_store().similarity_search(state["question"], k=2)
+    results = cached_store().similarity_search(state["question"], k=4)
     text, sources = format_documents(results)
     return {"documents": text, "sources": sources}
 

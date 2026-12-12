@@ -33,13 +33,26 @@ flowchart LR
 - MCP tools for logs and tickets (simulated); they run inside the backend process
 - LangGraph workflows: investigation (triage, knowledge, investigation, resolution) and human approval (pause and resume)
 - Login (JWT), roles (analyst, reviewer), no self-approval, audit log that includes refused attempts
-- Evaluation set of 30 questions over 7 knowledge documents, including differently worded questions, that checks sources and invented commands (30 of 30 in my runs)
+- Evaluation set of 42 questions over 13 knowledge documents, including differently worded questions, that checks sources and invented commands (42 of 42 in my latest run)
 - 16 automated tests (pytest)
 - Docker Compose runs the database, backend and frontend
 
+## Search experiment
+
+With 13 documents, the first full run scored 40 of 42. Both failures were VPN questions where the right document was not among the top 2 search results. I compared search methods on the 35 questions that have an answer in the documents (is the right document among the top results?):
+
+| Method | Top 2 | Top 4 |
+|---|---|---|
+| Vector search (current) | 33/35 | 35/35 |
+| Keyword search (simple BM25) | 27/35 | 28/35 |
+| Hybrid (vector + keyword) | 28/35 | 30/35 |
+
+Changing the search from 2 to 4 results fixed both failures (42 of 42). Hybrid search did not help on this data, because the questions use different words from the documents, so I did not build it.
+
+Caveat: the 42 questions are my own and the set is small, and I chose 4 results after seeing which questions failed, so the score is optimistic. A fresh set of questions would be a better test.
 ## Not built yet
 
-Supervisor agent, hybrid search, reranking, cloud deployment.
+Supervisor agent, reranking, cloud deployment. Hybrid search was tested and did not help on the current data (see Search experiment).
 
 ## Known limits
 
