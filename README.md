@@ -33,17 +33,16 @@ flowchart LR
 - MCP tools for logs and tickets (simulated); they run inside the backend process
 - LangGraph workflows: investigation (triage, knowledge, investigation, resolution) and human approval (pause and resume)
 - Login (JWT), roles (analyst, reviewer), no self-approval, audit log that includes refused attempts
-- Evaluation set of 5 questions that checks sources and invented commands (5 of 5 in my runs)
+- Evaluation set of 30 questions over 7 knowledge documents, including differently worded questions, that checks sources and invented commands (30 of 30 in my runs)
 - 16 automated tests (pytest)
 - Docker Compose runs the database, backend and frontend
 
 ## Not built yet
 
-Supervisor agent, hybrid search, reranking, cloud deployment, CI.
+Supervisor agent, hybrid search, reranking, cloud deployment.
 
 ## Known limits
 
-- Pending approvals are kept in the backend memory and are lost on restart.
 - Triage uses simple keyword rules, not an AI classifier.
 - The evaluation is small and checks form (sources, invented words), not meaning.
 - The login token lasts 60 minutes and is kept only in the browser memory.
