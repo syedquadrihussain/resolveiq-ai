@@ -63,7 +63,7 @@ A full supervisor agent that chooses between several helpers (only the LLM triag
 
 ## Known limits
 
-- Triage uses simple keyword rules, not an AI classifier.
+- Triage checks keywords first and asks an LLM only when none match. It knows just two services (vpn and payment-api).
 - The evaluation is small and checks form (sources, invented words), not meaning.
 - The login token lasts 60 minutes and is kept only in the browser memory.
 - Requests without a valid token are not written to the audit log.
