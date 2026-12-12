@@ -50,9 +50,16 @@ With 13 documents, the first full run scored 40 of 42. Both failures were VPN qu
 Changing the search from 2 to 4 results fixed both failures (42 of 42). Hybrid search did not help on this data, because the questions use different words from the documents, so I did not build it.
 
 Caveat: the 42 questions are my own and the set is small, and I chose 4 results after seeing which questions failed, so the score is optimistic. A fresh set of questions would be a better test.
+## LLM triage
+
+Triage decides which service a problem is about, so the simulated logs are read for it. It used a keyword check ("vpn" or "payment" in the question) and scored 12 of 18 on my 18 test questions, because questions like "Customers cannot pay and the checkout service is crashing" contain neither word.
+
+Now the keyword check runs first, and only when it finds nothing the LLM is asked to pick vpn, payment-api or unknown. Any other answer or any error falls back to unknown, which is the old behaviour. Triage now scores 17 of 18, and the 42-question evaluation is still 42 of 42.
+
+This is a small LLM router with a fallback, not a full supervisor agent. Caveats: the 18 questions are my own, I wrote the prompt after seeing which ones failed, and one question still misses ("The connection to the office network drops every few minutes" never says VPN).
 ## Not built yet
 
-Supervisor agent, reranking, cloud deployment. Hybrid search was tested and did not help on the current data (see Search experiment).
+A full supervisor agent that chooses between several helpers (only the LLM triage step exists, see LLM triage), reranking, cloud deployment. Hybrid search was tested and did not help on the current data (see Search experiment).
 
 ## Known limits
 

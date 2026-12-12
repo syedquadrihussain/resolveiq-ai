@@ -36,13 +36,47 @@ def format_documents(docs):
     return text, sources
 
 
-def triage(state: State):
-    text = state["question"].lower()
+SERVICES = ("vpn", "payment-api")
+
+TRIAGE_RULES = (
+    "You route IT problems to a service. Answer with exactly one word: "
+    "vpn if the problem is about remote access to the company network (VPN), "
+    "payment-api if the problem is about the payment service "
+    "(payments, checkout, card transactions), "
+    "unknown for anything else. Answer with the word only."
+)
+
+
+def keyword_triage(question: str):
+    text = question.lower()
     if "vpn" in text:
-        return {"service": "vpn"}
+        return "vpn"
     if "payment" in text:
-        return {"service": "payment-api"}
-    return {"service": "unknown"}
+        return "payment-api"
+    return "unknown"
+
+
+def llm_triage(question: str):
+    try:
+        response = Groq(api_key=os.getenv("GROQ_API_KEY")).chat.completions.create(
+            model="openai/gpt-oss-20b",
+            temperature=0,
+            messages=[
+                {"role": "system", "content": TRIAGE_RULES},
+                {"role": "user", "content": question},
+            ],
+        )
+        answer = (response.choices[0].message.content or "").strip().strip(".").lower()
+    except Exception:
+        return "unknown"
+    return answer if answer in SERVICES else "unknown"
+
+
+def triage(state: State):
+    service = keyword_triage(state["question"])
+    if service == "unknown":
+        service = llm_triage(state["question"])
+    return {"service": service}
 
 
 def knowledge(state: State):
