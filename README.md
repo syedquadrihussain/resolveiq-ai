@@ -87,7 +87,7 @@ You still need Docker Desktop for the database, and a `.env` file.
 4. Create users: `python -m app.create_user asha analyst` and `python -m app.create_user ravi reviewer`
 5. Start the backend: `uvicorn app.main:app --port 8000`
 
-After you add or change files in `docs/knowledge`, delete the `chroma_db` folder and run `python -m app.ingest` again. Otherwise the old entries stay in the index as duplicates.
+After you add or change files in `docs/knowledge`, run `python -m app.ingest` again. It clears the old entries first.
 
 ## Tests
 
