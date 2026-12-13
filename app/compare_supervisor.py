@@ -1,4 +1,5 @@
 import re
+import sys
 import time
 
 from dotenv import load_dotenv
@@ -54,7 +55,9 @@ def judge(case, run):
 
 
 tot = {"old": [0, 0, 0], "new": [0, 0, 0]}
-for i, case in enumerate(CASES, 1):
+ONLY = [int(x) for x in sys.argv[1:]]
+chosen = [(i, c) for i, c in enumerate(CASES, 1) if not ONLY or i in ONLY]
+for i, case in chosen:
     for name, run in (("old", run_old), ("new", run_new)):
         route_ok, ans_ok, called, why = judge(case, run)
         tot[name][0] += route_ok
@@ -63,6 +66,6 @@ for i, case in enumerate(CASES, 1):
         flag = "ok  " if route_ok and ans_ok else "FAIL"
         print(f"C: {i:02d} {name} {flag} called={called} {'; '.join(why)} :: {case['question'][:45]}", flush=True)
         time.sleep(3)
-print("C: TOTAL routing  old", tot["old"][0], "new", tot["new"][0], "of", len(CASES))
-print("C: TOTAL answers  old", tot["old"][1], "new", tot["new"][1], "of", len(CASES), "(routing-only questions count as ok)")
+print("C: TOTAL routing  old", tot["old"][0], "new", tot["new"][0], "of", len(chosen))
+print("C: TOTAL answers  old", tot["old"][1], "new", tot["new"][1], "of", len(chosen), "(routing-only questions count as ok)")
 print("C: helper calls   old", tot["old"][2], "new", tot["new"][2])
