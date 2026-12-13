@@ -57,9 +57,16 @@ Triage decides which service a problem is about, so the simulated logs are read 
 Now the keyword check runs first, and only when it finds nothing the LLM is asked to pick vpn, payment-api or unknown. Any other answer or any error falls back to unknown, which is the old behaviour. Triage now scores 17 of 18, and the 42-question evaluation is still 42 of 42.
 
 This is a small LLM router with a fallback, not a full supervisor agent. Caveats: the 18 questions are my own, I wrote the prompt after seeing which ones failed, and one question still misses ("The connection to the office network drops every few minutes" never says VPN).
+## Supervisor experiment
+
+I built an LLM supervisor (app/supervisor.py) that chooses between three helpers: search the documents, read the logs, and list the open tickets. It stops after 4 helper calls, falls back to a fixed order when the LLM answers badly, and the tickets helper can only read (creating tickets stays behind the human approval flow). The 20 test questions were written and committed before the supervisor existed (app/supervisor_cases.py), and `python -m app.compare_supervisor` compares it with the fixed pipeline.
+
+On those 20 questions the supervisor called the right helpers 17 to 18 times against 15 for the fixed pipeline, but four of the pipeline's five misses are questions that need tickets, which it cannot do. Answer quality was 17 of 20 against 18 of 20. The supervisor made one routing mistake of its own, looking at tickets for "did someone deploy something recently?", and it makes 2 to 4 extra LLM calls per question.
+
+Because it did not beat the fixed pipeline, the web app still uses the fixed pipeline, and the supervisor stays as a tested, measured module. Caveats: the 20 questions are my own, the database held only one open ticket, and results change slightly between runs.
 ## Not built yet
 
-A full supervisor agent that chooses between several helpers (only the LLM triage step exists, see LLM triage), reranking, cloud deployment. Hybrid search was tested and did not help on the current data (see Search experiment).
+Reranking and cloud deployment. A supervisor was built and measured but the web app does not use it (see Supervisor experiment). Hybrid search was tested and did not help on the current data (see Search experiment).
 
 ## Known limits
 
