@@ -1,9 +1,10 @@
+import { API_BASE } from './api'
 import { useCallback, useEffect, useState } from 'react'
 import type { Auth } from './auth'
 
 type Pending = { id: string; request: string; requested_by: string }
 
-const API = 'http://127.0.0.1:8000/actions'
+const API = API_BASE + '/actions'
 
 function ApprovalPanel({ auth }: { auth: Auth | null }) {
   const [request, setRequest] = useState('')

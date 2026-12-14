@@ -1,3 +1,4 @@
+import { API_BASE } from './api'
 import { useState } from 'react'
 import type { Auth } from './auth'
 
@@ -15,7 +16,7 @@ function InvestigateBox({ auth }: { auth: Auth | null }) {
     setResult(null)
     setMessage('')
     try {
-      const response = await fetch('http://127.0.0.1:8000/investigate', {
+      const response = await fetch(API_BASE + '/investigate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -16,7 +16,7 @@ function App() {
       <Header />
       <HealthStatus />
       <LoginBox auth={auth} onLogin={setAuth} onLogout={() => setAuth(null)} />
-      <AskBox />
+      <AskBox auth={auth} />
       <InvestigateBox auth={auth} />
       <IncidentManager />
       <ApprovalPanel auth={auth} />

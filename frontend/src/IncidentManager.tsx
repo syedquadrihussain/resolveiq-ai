@@ -1,3 +1,4 @@
+import { API_BASE } from './api'
 import { useEffect, useState } from 'react'
 
 type Incident = {
@@ -8,7 +9,7 @@ type Incident = {
   status: string
 }
 
-const API = 'http://127.0.0.1:8000/incidents'
+const API = API_BASE + '/incidents'
 
 function IncidentManager() {
   const [incidents, setIncidents] = useState<Incident[]>([])
