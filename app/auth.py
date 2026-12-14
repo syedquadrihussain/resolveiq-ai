@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from app.ratelimit import limit_by_ip
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,7 +12,7 @@ from app.security import create_token, verify_password
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_by_ip(10, 300))])
 def login(form: OAuth2PasswordRequestForm = Depends(), session: Session = Depends(get_session)):
     user = session.scalars(select(User).where(User.username == form.username)).first()
     if not user or not verify_password(form.password, user.password_hash):

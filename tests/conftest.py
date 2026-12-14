@@ -31,3 +31,10 @@ def token_for(monkeypatch, audit_calls):
         return {"Authorization": f"Bearer {security.create_token(username, role)}"}
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    import app.ratelimit as ratelimit
+
+    ratelimit.reset()
