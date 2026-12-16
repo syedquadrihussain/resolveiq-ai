@@ -18,7 +18,7 @@ function App() {
       <LoginBox auth={auth} onLogin={setAuth} onLogout={() => setAuth(null)} />
       <AskBox auth={auth} />
       <InvestigateBox auth={auth} />
-      <IncidentManager />
+      <IncidentManager auth={auth} />
       <ApprovalPanel auth={auth} />
     </main>
   )

@@ -1,5 +1,6 @@
 import { API_BASE } from './api'
 import { useEffect, useState } from 'react'
+import type { Auth } from './auth'
 
 type Incident = {
   id: number
@@ -11,7 +12,7 @@ type Incident = {
 
 const API = API_BASE + '/incidents'
 
-function IncidentManager() {
+function IncidentManager({ auth }: { auth: Auth | null }) {
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -19,20 +20,25 @@ function IncidentManager() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    fetch(API)
+    if (!auth) return
+    fetch(API, { headers: { Authorization: `Bearer ${auth.token}` } })
       .then((response) => {
         if (!response.ok) throw new Error()
         return response.json()
       })
       .then(setIncidents)
       .catch(() => setMessage('Could not load incidents'))
-  }, [])
+  }, [auth])
 
   async function addIncident() {
+    if (!auth) return
     try {
       const response = await fetch(API, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${auth.token}`,
+        },
         body: JSON.stringify({ title, description, priority }),
       })
       if (!response.ok) {
@@ -47,6 +53,15 @@ function IncidentManager() {
     } catch {
       setMessage('API not reachable')
     }
+  }
+
+  if (!auth) {
+    return (
+      <section>
+        <h2>Incidents</h2>
+        <p>Please log in to see and add incidents.</p>
+      </section>
+    )
   }
 
   return (

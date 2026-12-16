@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.database import engine
 from app.models import Incident
+from app.ratelimit import limit_by_user
+from app.security import get_current_user
 
-router = APIRouter(prefix="/incidents", tags=["incidents"])
+router = APIRouter(prefix="/incidents", tags=["incidents"], dependencies=[Depends(get_current_user)])
 
 
 def get_session():
@@ -31,7 +33,7 @@ class IncidentOut(IncidentCreate):
     created_at: datetime
 
 
-@router.post("", response_model=IncidentOut, status_code=201)
+@router.post("", response_model=IncidentOut, status_code=201, dependencies=[Depends(limit_by_user(30, 3600))])
 def create_incident(data: IncidentCreate, session: Session = Depends(get_session)):
     incident = Incident(**data.model_dump())
     session.add(incident)
