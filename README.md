@@ -6,6 +6,14 @@ Intelligent IT incident resolution assistant.
 
 **Status: in development.** All logs, tickets and actions are **simulated**. No real systems are touched.
 
+## Highlights
+
+- **Grounded answers:** every answer line carries a source tag, and the assistant says it could not find the answer when the documents do not cover the question (RAG with LangChain, Chroma and sentence-transformers).
+- **Evaluation first:** 42 test questions check citations, invented commands and refusals. Measuring found a real problem (2 search results were too few: 40 of 42, then 42 of 42 with 4), and a hybrid keyword-plus-vector search was tested and rejected because it scored lower. See [Search experiment](#search-experiment).
+- **Tool use and routing:** a LangGraph workflow with MCP tools (simulated logs and tickets) and an LLM triage step with a keyword fallback (12 of 18 before, 17 of 18 after). A tool-choosing supervisor was built and measured, it did not beat the fixed pipeline, so it is documented as an experiment. See [Supervisor experiment](#supervisor-experiment).
+- **Human in the loop:** risky actions wait for a reviewer. The waiting state is stored in PostgreSQL and survives restarts, and nobody can approve their own request.
+- **Safety and engineering:** JWT roles, audit log, rate limits, and a security review that found and fixed two open routes. 26 tests run in GitHub Actions CI, and everything runs with Docker Compose.
+- **Honest limits:** all actions are simulated, the test questions are my own, and the app has only run locally. See [Security](#security) and [Deploying](#deploying-not-yet-deployed).
 ## What it does
 
 An engineer describes an IT problem. The system searches IT documents (RAG), checks simulated logs through MCP tools, and suggests fix steps that name their source file. Risky actions need approval from a second person. Every important action is written to an audit log with the real username.
