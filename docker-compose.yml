@@ -31,7 +31,10 @@ services:
       - hf_cache:/root/.cache/huggingface
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://127.0.0.1:8000}
     depends_on:
       - backend
     ports:

@@ -111,6 +111,24 @@ You still need Docker Desktop for the database, and a `.env` file.
 
 After you add or change files in `docs/knowledge`, run `python -m app.ingest` again. It clears the old entries first.
 
+## Security
+
+- Login is required for every route except `/health`, `/health/db` and `/auth/login`. This includes `/ask` and `/incidents`, which were open at first and were found and fixed in a review.
+- Rate limits, kept in memory so they reset on restart: 20 AI questions per hour per user on `/ask` and `/investigate`, 30 new incidents per hour per user, and 10 login attempts per 5 minutes per IP address.
+- The allowed web addresses (CORS) come from the `ALLOWED_ORIGINS` setting.
+- Passwords are hashed, login tokens expire after 60 minutes, and secrets are read from `.env`, which is never committed.
+- Known gaps: the rate limiter does not work across several servers and sees only the proxy's address behind a proxy, the login token is kept only in browser memory, there is no sign-up or password reset page, the interactive API docs at `/docs` are public, and the app has not been load tested.
+
+## Deploying (not yet deployed)
+
+I have only run this on my own computer. A live link was not built. The list below is what a deployment needs, and I have not tested it on a host.
+
+- **Size:** the backend uses about 620 to 780 MB of memory once the model is loaded, so plan for a host with 2 GB. A 512 MB host will not work. PostgreSQL needs persistent storage.
+- **Settings** in `.env` on the server: `GROQ_API_KEY`, `POSTGRES_PASSWORD`, a long random `SECRET_KEY`, and `ALLOWED_ORIGINS` set to the exact address of the frontend, for example `https://demo.example.com`.
+- **Frontend address:** the frontend is built with the backend address inside it. Set `VITE_API_URL` to the public backend address before `docker compose up -d --build`.
+- **HTTPS is needed**, because login tokens travel with every request. Put a reverse proxy that handles certificates (for example Caddy) in front of the backend and the frontend. In `docker-compose.yml` the ports are bound to `127.0.0.1` on purpose.
+- **Accounts:** create users with `docker compose exec backend python -m app.create_user <name> <role>`. For a public demo, create a single analyst account. The rate limits protect the Groq key.
+- **Hosts (looked at in December 2026, terms change often):** an Oracle Cloud Always Free VM fits best (the free allowance is 2 cores and 12 GB after a cut in mid-2026, and a card is needed to sign up). The free tiers of other hosts I checked sleep, expire the database, or have too little memory.
 ## Tests
 
 `python -m pytest` in a Python 3.13 virtual environment with the packages installed.
